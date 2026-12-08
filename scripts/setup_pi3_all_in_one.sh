@@ -15,14 +15,17 @@ sudo apt-get upgrade -y
 sudo apt-get install -y curl git ca-certificates jq zram-tools
 
 echo "=== [2/6] Bat ZRAM (toi uu cho Pi 3B 1GB RAM) ==="
-if [ -f /etc/default/zramswap ]; then
+if swapon --show 2>/dev/null | grep -q "zram"; then
+  echo "ZRAM da duoc he thong bat san (Raspberry Pi OS mac dinh), bo qua zramswap."
+  sudo systemctl disable --now zramswap 2>/dev/null || true
+elif [ -f /etc/default/zramswap ]; then
   sudo tee /etc/default/zramswap > /dev/null << 'EOF'
 ALGO=zstd
 PERCENT=100
 PRIORITY=100
 EOF
-  sudo systemctl enable zramswap
-  sudo systemctl restart zramswap
+  sudo systemctl enable zramswap || true
+  sudo systemctl restart zramswap || echo "Canh bao: khong khoi dong duoc zramswap, tiep tuc cac buoc sau..."
 fi
 
 echo "=== [3/6] Toi uu /boot/firmware/config.txt cho Pi Display v1.1 ==="
