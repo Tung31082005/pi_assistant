@@ -1,0 +1,5 @@
+ha_config/
+mosquitto/data/
+mosquitto/log/
+*.log
+.DS_Store

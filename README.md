@@ -21,21 +21,33 @@ Hệ thống điều khiển nhà thông minh sử dụng **Home Assistant** v�
 
 ## Hướng dẫn cài đặt nhanh
 
-### Bước 1: Cài Mushroom trên Home Assistant
-1. Mở Home Assistant → vào **HACS** → **Frontend**.
-2. Tìm **Mushroom** (`piitaya/lovelace-mushroom`) → chọn **Download** và reload lại trình duyệt.
+### Bước 1: Flash thẻ nhớ cho Raspberry Pi 3B
+1. Mở **Raspberry Pi Imager** trên máy tính.
+2. Chọn thiết bị **Raspberry Pi 3** → Hệ điều hành **Raspberry Pi OS Lite (64-bit, Bookworm)** → Chọn thẻ nhớ (`E:\`).
+3. Trong phần **OS Customisation**, bật sẵn **SSH** và điền thông tin **Wi-Fi**.
+4. Flash xong, cắm thẻ nhớ vào Pi 3B (đã gắn màn hình Display v1.1) và cấp nguồn.
 
-### Bước 2: Tạo Dashboard cho màn hình 800×480
-1. Vào **Settings → Dashboards → Add Dashboard** (ví dụ đặt tên `Pi Display`).
-2. Mở Dashboard vừa tạo → bấm biểu tượng bút chì (Edit) → menu 3 chấm góc phải → **Raw configuration editor**.
-3. Dán nội dung từ [`dashboards/pi_display_800x480.yaml`](./dashboards/pi_display_800x480.yaml) vào và thay các `entity` (`light.living_room`, `climate.living_room`, `weather.forecast_home`, ...) bằng entity thực tế của bạn.
-4. Sau đó bạn có thể chỉnh sửa tiếp hoàn toàn bằng giao diện kéo-thả (Visual Editor) của Mushroom.
+### Bước 2: Chạy script cài đặt tự động (All-in-One trên Pi 3B)
+SSH vào Pi 3B và chạy các lệnh sau:
 
-### Bước 3: Tối ưu Raspberry Pi 3B + Display v1.1
-* **Hệ điều hành:** Cài **Raspberry Pi OS Lite** (tránh bản Desktop đầy đủ để tiết kiệm RAM).
-* **Bật ZRAM:** Giúp giảm nguy cơ crash trình duyệt khi Pi 3B chỉ có 1GB RAM.
-* **Chế độ Kiosk:** Dùng [leukipp/touchkio](https://github.com/leukipp/touchkio) để tự động mở toàn màn hình, giữ phiên đăng nhập và điều khiển độ sáng đèn nền màn hình qua MQTT.
-* **Mẹo giữ mượt:** Không dùng theme có `backdrop-filter: blur(...)`, hạn chế đặt nhiều biểu đồ lịch sử (`history-graph`) hoặc camera stream liên tục trên màn hình chính.
+```bash
+git clone https://github.com/Tung31082005/pi_assistant.git
+cd pi_assistant
+chmod +x scripts/setup_pi3_all_in_one.sh
+./scripts/setup_pi3_all_in_one.sh
+```
+
+Script sẽ tự động:
+* Bật **ZRAM (`zstd`)** để tối ưu 1GB RAM trên Pi 3B.
+* Cấu hình `gpu_mem=128` trong `config.txt` cho màn hình Display v1.1.
+* Cài **Docker** và khởi chạy **Home Assistant Container** + **Mosquitto MQTT** ([`docker-compose.yml`](./docker-compose.yml)).
+* Cài **[TouchKio](https://github.com/leukipp/touchkio)** để hiển thị Dashboard 800×480 ở chế độ Kiosk.
+
+### Bước 3: Cài Mushroom & nạp giao diện 800×480
+1. Truy cập `http://<IP-cua-Pi>:8123` trên trình duyệt máy tính để thiết lập tài khoản Home Assistant ban đầu.
+2. Cài **HACS** → vào **Frontend** → tải **Mushroom** (`piitaya/lovelace-mushroom`) và reload trình duyệt.
+3. Vào **Settings → Dashboards → Add Dashboard** (ví dụ `Pi Display`) → **Raw configuration editor** → dán nội dung từ [`dashboards/pi_display_800x480.yaml`](./dashboards/pi_display_800x480.yaml) vào và thay `entity` theo nhà bạn.
+4. Trên Pi 3B, chạy `sudo reboot`, sau đó chạy `touchkio` (hoặc cấu hình URL `http://localhost:8123/pi-display/home`) để hiển thị cố định lên màn hình 7".
 
 ---
 
