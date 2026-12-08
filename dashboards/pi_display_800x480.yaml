@@ -1,0 +1,106 @@
+title: Pi Display (800x480)
+views:
+  - title: Tổng quan
+    path: home
+    icon: mdi:home
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: custom:mushroom-title-card
+            title: Nhà thông minh
+            subtitle: "{{ states('sensor.time') }} • {{ states('sensor.indoor_temperature') }}°C"
+
+          - type: custom:mushroom-chips-card
+            chips:
+              - type: weather
+                entity: weather.forecast_home
+                show_temperature: true
+                show_conditions: true
+              - type: entity
+                entity: person.tung
+              - type: action
+                icon: mdi:power-sleep
+                tap_action:
+                  action: call-service
+                  service: script.turn_off_all_lights
+
+          - type: custom:mushroom-light-card
+            entity: light.living_room
+            name: Đèn phòng khách
+            use_light_color: true
+            show_brightness_control: true
+            collapsible_controls: true
+
+          - type: custom:mushroom-light-card
+            entity: light.bedroom
+            name: Đèn phòng ngủ
+            use_light_color: true
+            show_brightness_control: true
+            collapsible_controls: true
+
+      - type: grid
+        cards:
+          - type: custom:mushroom-climate-card
+            entity: climate.living_room
+            name: Điều hòa phòng khách
+            show_temperature_control: true
+            hvac_modes:
+              - cool
+              - dry
+              - fan_only
+              - "off"
+
+          - type: custom:mushroom-entity-card
+            entity: switch.fan_living_room
+            name: Quạt phòng khách
+            icon: mdi:fan
+            tap_action:
+              action: toggle
+
+          - type: custom:mushroom-entity-card
+            entity: sensor.indoor_humidity
+            name: Độ ẩm trong nhà
+            icon: mdi:water-percent
+
+          - type: custom:mushroom-entity-card
+            entity: binary_sensor.front_door
+            name: Cửa chính
+            icon: mdi:door
+
+  - title: Phòng
+    path: rooms
+    icon: mdi:floor-plan
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        title: Phòng khách
+        cards:
+          - type: custom:mushroom-entity-card
+            entity: light.living_room
+            name: Đèn chính
+            tap_action:
+              action: toggle
+          - type: custom:mushroom-entity-card
+            entity: switch.tv_power
+            name: TV
+            icon: mdi:television
+            tap_action:
+              action: toggle
+
+      - type: grid
+        title: Phòng ngủ
+        cards:
+          - type: custom:mushroom-entity-card
+            entity: light.bedroom
+            name: Đèn ngủ
+            tap_action:
+              action: toggle
+          - type: custom:mushroom-climate-card
+            entity: climate.bedroom
+            name: Điều hòa
+            hvac_modes:
+              - cool
+              - "off"

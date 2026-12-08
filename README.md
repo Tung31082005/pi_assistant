@@ -1,59 +1,53 @@
 # Pi Assistant
 
-Hệ thống điều khiển nhà thông minh (**Home Assistant Dashboard / Kiosk**) tối ưu cho phần cứng cấu hình thấp: **Raspberry Pi 3 Model B** và màn hình cảm ứng **Raspberry Pi Official 7" Touch Display v1.1 (800×480)**.
-
-Mục tiêu của dự án là xây dựng giao diện **dễ chỉnh sửa**, **phản hồi mượt mà**, không bị tràn RAM hay giật lag trên Pi 3B (1GB RAM).
+Hệ thống điều khiển nhà thông minh sử dụng **Home Assistant** với giao diện **[Lovelace Mushroom](https://github.com/piitaya/lovelace-mushroom)**, tối ưu cho **Raspberry Pi 3 Model B** và màn hình cảm ứng **Raspberry Pi Official 7" Touch Display v1.1 (800×480)**.
 
 ---
 
-## Phần cứng mục tiêu
+## Kiến trúc đã chọn
 
-| Thành phần | Thông số chính | Lưu ý tối ưu |
-|---|---|---|
-| **SBC** | Raspberry Pi 3 Model B (Quad-core ARM Cortex-A53, 1GB RAM) | Ưu tiên chạy Kiosk Client (Raspberry Pi OS Lite), tránh chạy chung HA Server + Browser trên cùng 1 máy nếu có thể |
-| **Màn hình** | Raspberry Pi Display v1.1 (7-inch DSI Touchscreen, **800×480**) | Thiết kế bố cục 2–3 cột, nút bấm lớn, hỗ trợ tắt/giảm sáng đèn nền chống lưu ảnh (burn-in) |
-
----
-
-## Kiến trúc khuyến nghị
+* **Giao diện Dashboard:** [piitaya/lovelace-mushroom](https://github.com/piitaya/lovelace-mushroom) — Chỉnh sửa trực quan bằng Visual Editor ngay trong Home Assistant, nhẹ hơn các bộ theme/custom card phức tạp khác.
+* **Cấu hình mẫu 800×480:** Xem file [`dashboards/pi_display_800x480.yaml`](./dashboards/pi_display_800x480.yaml).
+* **Kiosk Client (khuyến nghị trên Pi 3B):** Raspberry Pi OS Lite + [leukipp/touchkio](https://github.com/leukipp/touchkio) (hoặc Chromium Kiosk tối giản).
 
 ```text
 [ Home Assistant Server ]  <--- WebSocket / HTTP --->  [ Raspberry Pi 3B + Display v1.1 ]
-(Mini PC / VM / Pi 4-5)                                (Raspberry Pi OS Lite + Kiosk UI)
+(Mini PC / VM / Pi 4-5)      (Lovelace Mushroom)       (Raspberry Pi OS Lite + Kiosk)
 ```
 
-> **Lưu ý:** Pi 3B chỉ có 1GB RAM. Nếu vừa chạy Home Assistant OS vừa mở trình duyệt hiển thị trên cùng một thiết bị sẽ rất dễ gặp tình trạng đầy RAM (OOM) và giật lag. Khuyến nghị dùng Pi 3B làm màn hình Kiosk chuyên dụng.
+> **Lưu ý:** Pi 3B chỉ có 1GB RAM. Khuyến nghị chạy Home Assistant Server ở thiết bị riêng, còn Pi 3B chỉ chạy Kiosk hiển thị để đảm bảo thao tác cảm ứng mượt mà.
 
 ---
 
-## Tham khảo các dự án Dashboard & Kiosk tối ưu (Open Source)
+## Hướng dẫn cài đặt nhanh
 
-### 1. Giao diện Dashboard nhẹ & dễ chỉnh sửa
+### Bước 1: Cài Mushroom trên Home Assistant
+1. Mở Home Assistant → vào **HACS** → **Frontend**.
+2. Tìm **Mushroom** (`piitaya/lovelace-mushroom`) → chọn **Download** và reload lại trình duyệt.
 
-| Dự án | Công nghệ | Cách chỉnh sửa | Độ mượt trên Pi 3B |
-|---|---|---|---|
-| **[ha-fusion](https://github.com/matt8707/ha-fusion)** / [knowald/addon-ha-fusion](https://github.com/knowald/addon-ha-fusion) | SvelteKit | Kéo-thả trực quan (Drag & Drop) | Tốt |
-| **[Mushroom Cards](https://github.com/piitaya/lovelace-mushroom)** | Lovelace UI | Visual Editor có sẵn trong Home Assistant | Khá tốt (nhẹ nhất trong Lovelace) |
-| **[TileBoard](https://github.com/resoai/TileBoard)** / [CrilleBaba/TileBoard](https://github.com/CrilleBaba/TileBoard) | Vanilla JS + WebSocket | Sửa trực tiếp 1 file `config.js` | **Rất mượt** |
-| **[HA-LightDash](https://github.com/richkershaw/HA-LightDash)** | HTML/CSS tối giản | Cấu hình đơn giản qua Add-on | **Rất mượt** |
-| **[ha-vue-kiosk](https://github.com/exSnake/ha-vue-kiosk)** | Vue 3 thuần | Panel tích hợp sẵn, không cần build | **Rất mượt** |
+### Bước 2: Tạo Dashboard cho màn hình 800×480
+1. Vào **Settings → Dashboards → Add Dashboard** (ví dụ đặt tên `Pi Display`).
+2. Mở Dashboard vừa tạo → bấm biểu tượng bút chì (Edit) → menu 3 chấm góc phải → **Raw configuration editor**.
+3. Dán nội dung từ [`dashboards/pi_display_800x480.yaml`](./dashboards/pi_display_800x480.yaml) vào và thay các `entity` (`light.living_room`, `climate.living_room`, `weather.forecast_home`, ...) bằng entity thực tế của bạn.
+4. Sau đó bạn có thể chỉnh sửa tiếp hoàn toàn bằng giao diện kéo-thả (Visual Editor) của Mushroom.
 
-### 2. Kiosk Runtime cho Raspberry Pi 3B + Màn hình 7" 800×480
-
-* **[chrisuthe/hearth](https://github.com/chrisuthe/hearth)** — Client viết bằng **Flutter** chạy trực tiếp qua `flutter-pi` (không cần X11/Wayland hay Chromium), cho độ mượt đồ họa và cảm ứng cao nhất trên Pi 3B.
-* **[leukipp/touchkio](https://github.com/leukipp/touchkio)** — Ứng dụng Kiosk đóng gói `.deb` cho Raspberry Pi OS, tự xử lý scale trên màn hình 800×480, giữ đăng nhập và đẩy thông số thiết bị + điều khiển độ sáng về Home Assistant qua MQTT.
-* **[HankB/Home-Assistant_kiosk](https://github.com/HankB/Home-Assistant_kiosk)** & **[geerlingguy/pi-kiosk](https://github.com/geerlingguy/pi-kiosk)** — Cấu hình Raspberry Pi OS Lite + Chromium Kiosk tối giản, kèm script tắt đèn nền màn hình tiết kiệm điện và chống burn-in.
+### Bước 3: Tối ưu Raspberry Pi 3B + Display v1.1
+* **Hệ điều hành:** Cài **Raspberry Pi OS Lite** (tránh bản Desktop đầy đủ để tiết kiệm RAM).
+* **Bật ZRAM:** Giúp giảm nguy cơ crash trình duyệt khi Pi 3B chỉ có 1GB RAM.
+* **Chế độ Kiosk:** Dùng [leukipp/touchkio](https://github.com/leukipp/touchkio) để tự động mở toàn màn hình, giữ phiên đăng nhập và điều khiển độ sáng đèn nền màn hình qua MQTT.
+* **Mẹo giữ mượt:** Không dùng theme có `backdrop-filter: blur(...)`, hạn chế đặt nhiều biểu đồ lịch sử (`history-graph`) hoặc camera stream liên tục trên màn hình chính.
 
 ---
 
-## Checklist tối ưu hiệu năng cho Pi 3B (800×480)
+## Cấu trúc thư mục
 
-1. **Hệ điều hành:** Dùng **Raspberry Pi OS Lite** (không cài Desktop Environment đầy đủ) để tiết kiệm tối đa RAM.
-2. **Quản lý RAM:** Bật **ZRAM** (nén RAM) để hạn chế crash trình duyệt khi tải dashboard.
-3. **Giao diện (UI/CSS):**
-   * Tạo một View riêng cho màn hình 7" (800×480), giới hạn 2–3 cột, tránh nhồi nhét nhiều biểu đồ lịch sử (history graph) cùng lúc.
-   * Tắt các hiệu ứng `backdrop-filter: blur(...)` và animation phức tạp vì GPU VideoCore IV trên Pi 3B xử lý rất chậm.
-4. **Bảo vệ màn hình v1.1:** Tự động giảm độ sáng hoặc tắt đèn nền màn hình theo lịch (ban đêm) hoặc qua cảm biến chuyển động/hiện diện.
+```text
+.
+├── dashboards/
+│   └── pi_display_800x480.yaml   # Mẫu Dashboard Mushroom tối ưu cho màn hình 7" 800x480
+├── LICENSE                       # Apache License 2.0
+└── README.md
+```
 
 ---
 
